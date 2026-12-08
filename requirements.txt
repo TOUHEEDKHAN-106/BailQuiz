@@ -1,0 +1,12 @@
+pandas
+openpyxl
+pypdf
+rank-bm25
+fastembed
+chromadb
+groq
+streamlit
+fastapi
+uvicorn
+pytest
+python-dotenv

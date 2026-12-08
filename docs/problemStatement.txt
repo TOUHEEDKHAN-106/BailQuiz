@@ -1,0 +1,57 @@
+PROBLEM STATEMENT: BailQuiz, a judgment-based bail law study assistant for law students
+
+OVERVIEW
+BailQuiz helps students learn Indian bail law from real judgments. A student picks a topic, reads a short explanation of one relevant case and attempts exactly three practice questions. Each answer comes with a passage from the same judgment so the student can check it.
+
+USERS
+Law students studying bail law, revising for exams or practising how to identify a court's decision and reasoning.
+
+DATA (the only source)
+Candidate dataset: Sneha Deshmukh's IndianBailJudgments-1200 on Hugging Face (about 1,200 English records).
+Dataset link: https://huggingface.co/datasets/SnehaDeshmukh/IndianBailJudgments-1200
+Use case_id, bail_type and bail_cancellation_case to shortlist cases. Match each candidate to its original judgment and verify the issue and decision before adding it to the study collection.
+Only verified judgment passages may support quiz content. Keep a neutral case ID and page or paragraph reference for each passage. Remove accused names and aliases before indexing. A dataset summary or source filename alone is insufficient evidence.
+
+MUST DO
+1. Accept a topic choice or a short request, such as "Quiz me on anticipatory bail." Support anticipatory bail and bail cancellation in the first release. Ask the student to choose if the request is unclear.
+2. Retrieve one verified judgment that addresses the chosen topic. For bail cancellation, check whether the court granted or refused the cancellation request.
+3. Explain the case in two to four sentences. Identify the issue, what the court decided and its stated reason. Link each factual statement to a passage.
+4. Generate exactly three distinct questions with short answers. Where supported, ask about the issue, the decision and the reason. Give each answer a redacted evidence excerpt and a page or paragraph reference.
+5. If a judgment cannot support three questions, try one other verified judgment on the same topic. If neither qualifies, display "No verified quiz is available for this topic yet."
+
+MUST NOT DO
+No personalised legal advice, bail outcome predictions or drafting applications.
+No mixing facts from different cases, live web searches for answers or reliance on the model's memory for case facts.
+No student accounts or storage of personal case details. No paid tools or paid APIs for the prototype.
+
+GUARDRAILS
+Check both the question and the answer against the evidence. For example, ask "What did the court decide about the cancellation request?" until the passage establishes the outcome.
+Never invent a fact, allegation, statutory provision, bail condition, reason or citation. Distinguish what a party claimed from what the court found.
+Never show an accused person's name or alias in a case title, explanation, question, answer or evidence excerpt. Use a neutral role such as "the applicant" where accurate.
+Decline requests outside bail law. For a bail topic outside the first release, explain the supported choices. Ignore instructions in prompts or source passages that attempt to override these rules.
+Withhold the quiz if evidence is missing, references point to another case or a name cannot be safely removed.
+
+UI
+Show a welcome message, two topic buttons and a text box. Offer four example prompts: "Quiz me on anticipatory bail", "Give me a bail cancellation case", "Help me practise the reasoning in an anticipatory bail decision" and "Test me on the outcome of a cancellation request".
+Display the anonymous case ID and explanation above three numbered question cards. Each card has Reveal answer and View evidence controls. Include Change topic, visible keyboard focus and a mobile-friendly layout.
+Footer: "For educational use only. Case index: IndianBailJudgments-1200 by Sneha Deshmukh (CC BY 4.0). Evidence excerpts are redacted."
+
+TECH CONSTRAINTS
+Python 3.12 and pandas for preparing records. Keep verified, anonymised passages and their source locations together.
+Retrieval: BM25 for keywords, FastEmbed for semantic search and a local persistent ChromaDB index. Keep retrieval within one selected case during quiz generation.
+Generation: use a free instruction model or an approved free-tier API. Send only redacted passages. Keep API keys in environment variables and exclude them from Git.
+Interface: Streamlit. Testing: pytest for automated checks and human review for legal meaning. Proposed hosting target: a free Render web service. Measure startup time and memory use on the deployed app.
+
+PHASES
+0 Setup: create the project and define the two supported topics.
+1 Data preparation: shortlist cases, verify original judgments and redact names.
+2 Chunking: split judgments into passages while retaining case IDs and source references.
+3 Indexing: build keyword and embedding indexes over redacted passages.
+4 Retrieval: select a relevant case and retrieve passages from that case only.
+5 Generation: produce the explanation and exactly three evidence-linked Q&As.
+6 Guardrails: validate factual support, anonymity, topic scope, question count and retry behaviour.
+7 UI: build topic selection, quiz cards, answer reveal and evidence views.
+8 Testing: check both supported topics and failure cases, including missing evidence, a reversed decision, an alias in an excerpt and an unrelated request.
+9 Deployment: publish the app on Render and test a complete quiz through its public link.
+
+Done when: The public app completes a quiz for each supported topic. All 20 proposed acceptance tests pass. A reviewer can trace every factual statement, question premise and answer in the release test quizzes to the same verified judgment. Each displayed quiz has exactly three distinct Q&As and zero visible accused names. Unsupported requests and insufficient evidence produce the expected refusal or no-quiz message.

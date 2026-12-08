@@ -1,0 +1,32 @@
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Pytest cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local indexes and generated artifacts
+indexes/
+.chroma/
+.fastembed_cache/
+data/chroma/
+data/raw_pdfs/
+data/BailQuiz_Project_Dataset.xlsx
+data/processed/candidate_cases.jsonl
+data/processed/verified_judgments/
+data/processed/*.json
+*.log
